@@ -1,0 +1,26 @@
+version: "2"
+
+run:
+  build-tags:
+    - integration
+    - e2e
+    - deploy
+
+linters:
+  # Se suman a los estándar: errcheck, govet, ineffassign, staticcheck y unused.
+  enable:
+    - bodyclose
+    - contextcheck
+    - errorlint
+    - gosec
+    - noctx
+    - rowserrcheck
+    - sloglint
+    - sqlclosecheck
+  exclusions:
+    presets:
+      - std-error-handling
+
+formatters:
+  enable:
+    - gofmt

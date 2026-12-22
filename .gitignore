@@ -19,3 +19,6 @@ CLAUDE.local.md
 .claude/logs/
 .claude/state/
 .claude/worktrees/
+
+# Python
+__pycache__/
