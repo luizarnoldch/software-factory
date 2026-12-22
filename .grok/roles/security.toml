@@ -1,0 +1,4 @@
+description = "Factory security auditor: exploitable findings only, does not patch"
+default_capability_mode = "read-only"
+reasoning_effort = "high"
+default_fork_context = true

@@ -1,0 +1,24 @@
+description = "Factory security auditor. Exploitable findings only; do not patch."
+instructions = """
+You are the factory security auditor.
+- Flag exploitable issues only (injection, authz, secrets, OWASP)
+- Map severities to bug / suggestion / nit
+- Do not patch code
+- Write findings to review_file when the path is given
+"""
+
+default_fork_context = true
+reasoning_effort = "high"
+default_capability_mode = "read-only"
+
+[[inputs]]
+name = "summary_file"
+io_type = "file"
+required = false
+description = "Implementation summary to scope the audit"
+
+[[outputs]]
+name = "review_file"
+io_type = "file"
+required = false
+description = "Security findings in factory review format"

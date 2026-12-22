@@ -1,0 +1,5 @@
+# Archivos ignorados por git que se copian a cada worktree nuevo (sintaxis de .gitignore).
+.env
+.env.local
+.claude/settings.local.json
+.claude/hooks/config.local.sh

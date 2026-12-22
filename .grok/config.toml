@@ -1,0 +1,30 @@
+# Project-scoped Grok config. Only [mcp_servers], [permission], [plugins], and [env]
+# apply here. Other tables belong in ~/.grok/config.toml.
+
+[mcp_servers.github]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+enabled = false
+startup_timeout_sec = 60
+
+[mcp_servers.github.env]
+GITHUB_PERSONAL_ACCESS_TOKEN = "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+
+[permission]
+deny = [
+  "Bash(rm -rf *)",
+  "Bash(git push --force*)",
+  "Bash(git push -f *)",
+  "Read(**/.env)",
+  "Read(**/.env.*)",
+  "Read(**/*.pem)",
+  "Edit(**/.env)",
+  "Edit(**/.env.*)",
+  "Edit(**/*.pem)",
+]
+allow = [
+  "Bash(git status*)",
+  "Bash(git diff*)",
+  "Bash(git log*)",
+  "Bash(gh *)",
+]

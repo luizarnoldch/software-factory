@@ -1,0 +1,4 @@
+description = "Factory implementer: smallest change, then a summary file"
+default_capability_mode = "all"
+reasoning_effort = "high"
+default_fork_context = true

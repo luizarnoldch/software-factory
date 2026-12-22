@@ -1,0 +1,21 @@
+# Secrets and local overrides
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+
+# Factory hook audit trail (session-local)
+.grok/hooks/logs/
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+
+# Claude Code: personal o generado
+.claude/settings.local.json
+.claude/hooks/config.local.sh
+.claude/agent-memory-local/
+.claude/logs/
+.claude/state/
+.claude/worktrees/

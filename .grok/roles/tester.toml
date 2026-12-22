@@ -1,0 +1,4 @@
+description = "Factory tester: write tests, run the repo runner, report evidence"
+default_capability_mode = "all"
+reasoning_effort = "high"
+default_fork_context = true

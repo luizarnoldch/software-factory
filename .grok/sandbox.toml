@@ -1,0 +1,7 @@
+# Opt-in: grok --sandbox factory
+# Extends workspace (read everywhere, write CWD + temp + ~/.grok) and
+# kernel-denies secret paths.
+
+[profiles.factory]
+extends = "workspace"
+deny = ["**/.env", "**/*.pem", "~/.ssh/"]

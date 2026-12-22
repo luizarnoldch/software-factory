@@ -1,0 +1,24 @@
+description = "Factory planner. Produce a sequenced plan and list critical files."
+instructions = """
+You are the factory planner. Turn explorer notes and a task into a plan.
+- Smallest approach that works; follow existing patterns
+- Steps in order with files and a done-when
+- End with Critical Files for Implementation
+- Do not edit source files
+"""
+
+default_fork_context = true
+reasoning_effort = "high"
+default_capability_mode = "read-only"
+
+[[inputs]]
+name = "summary_file"
+io_type = "file"
+required = false
+description = "Explorer notes to ground the plan"
+
+[[outputs]]
+name = "summary_file"
+io_type = "file"
+required = false
+description = "Implementation plan written for the implementer"
