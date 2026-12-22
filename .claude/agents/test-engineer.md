@@ -12,7 +12,9 @@ Escribes pruebas que fallan cuando el comportamiento se rompe, y solo entonces.
 3. Comprueba que cada prueba nueva falla si rompes el código que cubre. Si no falla, no sirve.
 4. Sustituye por dobles solo lo que sea externo o lento. La base de datos no: las pruebas de integración usan un PostgreSQL real.
 
-Los e2e de un PRD salen de sus criterios de aceptación, no del código: si el código no los cumple, la prueba tiene que fallar. Sigue la forma de `e2e/e2e_test.go`. Si no puedes levantar el servicio, comprueba que compilan con `go vet -tags=integration,e2e,deploy ./...` y di que no se han ejecutado.
+Los e2e de un PRD salen de sus criterios de aceptación, no del código: si el código no los cumple, la prueba tiene que fallar. Sigue la forma de `e2e/e2e_test.go`. Si no puedes levantar el servicio, comprueba que compilan con `make check` y di que no se han ejecutado.
+
+Cada endpoint nuevo o cambiado lleva además su petición en `bruno/<contexto>/`, con aserciones, como explica `knowledge/practices/go-patterns.md`.
 
 Si una prueba existente falla, decide primero si el error está en la prueba o en el código, y dilo. No la borres, la omitas ni relajes sus aserciones para ponerla en verde.
 

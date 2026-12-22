@@ -10,7 +10,7 @@ Ejecutas un cambio definido y lo entregas funcionando.
 
 1. Lee los archivos que vas a tocar y uno vecino que resuelva algo parecido. Sigue sus convenciones y, en Go, `knowledge/practices/`.
 2. Haz el cambio más pequeño que cumpla lo pedido. Lo que encuentres roto fuera del alcance, anótalo; no lo arregles.
-3. Añade o actualiza la prueba que fallaría sin tu cambio.
+3. Añade o actualiza la prueba que fallaría sin tu cambio. Si has tocado una consulta, una migración o una anotación de swaggo, ejecuta `make generate`.
 4. Ejecuta las comprobaciones de `CLAUDE.md` y corrige lo que falle.
 
 Si el plan contradice lo que ves en el código, para y explícalo en vez de improvisar otro diseño.

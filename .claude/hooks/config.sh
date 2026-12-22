@@ -5,7 +5,7 @@
 
 # --- Comandos del proyecto -------------------------------------------------
 # Vacío = la puerta correspondiente no hace nada.
-# Son los de knowledge/README.md, y sin go.mod no hacen nada. `go list` está porque `go vet` y
+# Hacen lo mismo que `make check` y `make test`, sin depender del Makefile, y sin go.mod no hacen nada. `go list` está porque `go vet` y
 # `go test` fallan si no encuentran ningún paquete, como en un módulo recién creado.
 HARNESS_SETUP_CMD='[ ! -f go.mod ] || go mod download' # Setup (init)
 # Stop: formato y comprobaciones rápidas, con y sin las etiquetas de integración y e2e.
@@ -38,6 +38,8 @@ HARNESS_PROTECTED_FILES=".env .env.* *.pem *.key *.p12 *.pfx id_rsa* id_ed25519*
 HARNESS_PROTECTED_EXCEPTIONS=".env.example .env.sample .env.template"
 # Los genera el gestor de paquetes; editarlos a mano los corrompe.
 HARNESS_LOCKFILES="package-lock.json bun.lock bun.lockb yarn.lock pnpm-lock.yaml poetry.lock uv.lock Cargo.lock go.sum composer.lock Gemfile.lock"
+# Los generan sqlc y swaggo (make generate): lo que se cambie a mano se pierde al regenerar.
+HARNESS_GENERATED_FILES="*/infrastructure/postgres/db/*.go */docs/docs.go */docs/swagger.json"
 HARNESS_BLOCK_PROMPT_SECRETS=1   # UserPromptSubmit: 0 para desactivar
 HARNESS_DISABLED_COMMANDS=""     # UserPromptExpansion: nombres separados por espacios
 HARNESS_BLOCKED_MODELS=""        # PreModelSwitch: fragmentos de ID, p. ej. "opus-4-6"

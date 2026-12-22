@@ -10,26 +10,27 @@ Si unificas ambos, deja aquí `@AGENTS.md` y el apartado "Claude Code".
 
 Una software factory de backends en Go: lleva una petición por cuatro fases, Plan → Build → Review → Deploy y monitoreo, y guarda lo aprendido en `knowledge/`. La usan por igual dos harness, el de Claude Code y el de Grok.
 
-Este repositorio es la factory. La aplicación la crea la fase Build la primera vez, en esta misma raíz y a partir de `templates/`: Go, PostgreSQL, Docker Compose, Prometheus y Grafana (`knowledge/adr/0001-stack-backend-go.md`). Si no hay `go.mod`, todavía no existe.
+Este repositorio es la factory. La aplicación la crea la fase Build la primera vez, en esta misma raíz y a partir de `templates/`: Go con `net/http`, PostgreSQL 18, sqlc, goose, swaggo, Bruno, Docker Compose, Prometheus y Grafana. El porqué está en `knowledge/adr/`. Si no hay `go.mod`, todavía no existe.
 
 ## Comandos
 
 | Para | Comando |
 | :- | :- |
 | Instalar | `go mod download` |
-| Formato | `gofmt -l .` no debe listar nada |
-| Comprobaciones rápidas | `go vet ./... && go vet -tags=integration,e2e,deploy ./... && go build -o /dev/null ./...` |
-| Pruebas unitarias | `go test -race ./...` |
-| Una sola prueba | `go test -race -run '^TestName$' ./internal/<paquete>` |
+| Formato, vet y compilación | `make check` |
+| Pruebas unitarias | `make test` |
+| Una sola prueba | `go test -race -run '^TestName$' ./internal/<contexto>/...` |
+| Regenerar sqlc y swaggo | `make generate` |
 | Pruebas del harness | `.claude/tests/run.sh` |
 
-Los de Go se ejecutan en la raíz y necesitan `go.mod`. Las pruebas de integración, el linter, las vulnerabilidades, los e2e, el entorno de revisión y el despliegue están en `knowledge/README.md`.
+Los de Go se ejecutan en la raíz y necesitan `go.mod` y el `Makefile` que copia Build. Los demás (integración, linter, vulnerabilidades, entorno de revisión, Bruno y despliegue) están en `knowledge/README.md`.
 
 ## Estructura
 
 - `knowledge/README.md` es el contrato: fases, estados del PRD, formato de los hallazgos y comandos. Léelo antes de trabajar en una fase. Si contradice a otro archivo, manda el contrato.
 - `templates/` solo sirve para empezar. Una vez copiada, la app es dueña de sus archivos, y cambiar la plantilla no la cambia.
-- Código de la app: `cmd/api/` arranca y conecta las piezas; `internal/<dominio>/` contiene handler → service → repository, con las dependencias en ese único sentido. Los e2e van en `e2e/` y las migraciones, en `migrations/`.
+- Código de la app, con DDD: `cmd/api/` arranca y conecta las piezas; `internal/<contexto>/` tiene `domain/`, `application/` e `infrastructure/{http,postgres}/`, y las dependencias apuntan hacia `domain`. Las migraciones van en `migrations/`; los e2e, en `e2e/`; las peticiones de Bruno, en `bruno/`.
+- Generado, no se edita: `internal/<contexto>/infrastructure/postgres/db/` y `docs/`.
 
 ## Cómo trabajar
 

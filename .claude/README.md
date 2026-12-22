@@ -2,7 +2,7 @@
 
 Configuración de Claude Code para la software factory de backends en Go: hooks, agentes, skills, reglas, permisos, MCP, estilo de respuesta, línea de estado y un workflow. Probada con la versión 2.1.354.
 
-Requisitos: `bash`, `git` y [`jq`](https://jqlang.org). Sin `jq`, el hook de seguridad bloquea los comandos y las ediciones, y explica por qué. En Windows hace falta tener `bash` en el PATH. Las fases usan además Go, Docker con Compose y, si está instalado, `golangci-lint`.
+Requisitos: `bash`, `git` y [`jq`](https://jqlang.org). Sin `jq`, el hook de seguridad bloquea los comandos y las ediciones, y explica por qué. En Windows hace falta tener `bash` en el PATH. Las fases usan además Go, `make` y Docker con Compose; sqlc, el linter y Bruno se ejecutan en contenedores.
 
 ## Empezar
 
@@ -21,9 +21,9 @@ El proceso, los estados del PRD y los comandos están en [`knowledge/README.md`]
 | Fase | Agentes | La sesión principal |
 | :- | :- | :- |
 | `/factory-plan <petición>` | `planner` explora y propone | Pregunta, escribe el PRD y los ADR, y pide la aprobación |
-| `/factory-build <PRD>` | `implementer` hace los pasos; `test-engineer`, los e2e y las pruebas que falten | Ejecuta las comprobaciones y pasa el PRD a `construido` |
-| `/factory-review <PRD>` | `code-reviewer` y `security-auditor`, a la vez y de solo lectura | Pasa e2e, linter y vulnerabilidades, contrasta los hallazgos y escribe el informe |
-| `/factory-deploy <PRD>` | `deployer` despliega, prueba y consulta Prometheus | Escribe el informe y pasa el PRD a `desplegado` |
+| `/factory-build <PRD>` | `implementer` hace los pasos; `test-engineer`, los e2e, las peticiones de Bruno y las pruebas que falten | Ejecuta las comprobaciones y pasa el PRD a `construido` |
+| `/factory-review <PRD>` | `code-reviewer` y `security-auditor`, a la vez y de solo lectura | Pasa e2e, Bruno, linter y vulnerabilidades, contrasta los hallazgos y escribe el informe |
+| `/factory-deploy <PRD>` | `deployer` despliega, prueba y consulta Prometheus | Escribe el informe y lo aprendido, y pasa el PRD a `desplegado` |
 
 `/factory` las encadena según el estado del PRD. Para en la aprobación, que es de una persona, y cuando una fase no cumple su salida; `/factory NNNN` continúa. `/factory` y `/factory-deploy` solo los lanza una persona.
 
@@ -67,7 +67,7 @@ Los 35 eventos están activos. Los que cambian lo que ocurre:
 
 | Evento | Qué hace |
 | :- | :- |
-| `PreToolUse` | Bloquea borrados sobre raíz, home o `.git`, push forzado, `--no-verify` y ediciones de secretos o lockfiles. Pide confirmación para push a `main`, `reset --hard`, publicar paquetes, tocar infraestructura o `docker compose down -v`, salvo en el proyecto `factory-review` |
+| `PreToolUse` | Bloquea borrados sobre raíz, home o `.git`, push forzado, `--no-verify` y ediciones de secretos, lockfiles o código generado por sqlc y swaggo. Pide confirmación para push a `main`, `reset --hard`, publicar paquetes, tocar infraestructura o `docker compose down -v`, salvo en el proyecto `factory-review` |
 | `PreSkillShellCommand` | Lo mismo para los comandos incrustados en skills; aquí no se puede preguntar, así que bloquea |
 | `PostToolUse` | Formatea el Go editado y avisa a Claude de errores de sintaxis en JSON y shell |
 | `PostToolUseFailure`, `PostToolBatch` | Sugiere cambiar de enfoque tras 3 fallos iguales, y verificar cada 15 ediciones |

@@ -20,6 +20,6 @@ Devuelve:
 - **Riesgos**: qué puede romperse y cómo se detectaría.
 - **Verificación**: comandos y casos concretos que demuestran que funciona.
 
-Si es para un PRD, añade lo que pide `knowledge/prd/_template.md` y no está arriba: criterios de aceptación que se puedan comprobar desde fuera, qué queda fuera, métricas o alertas nuevas, qué hallazgos pendientes se resuelven y cuáles no, y qué decisiones difíciles de revertir necesitan un ADR, con sus alternativas.
+Si es para un PRD, añade lo que pide `knowledge/prd/_template.md` y no está arriba: a qué contexto delimitado pertenece y con qué entidades y reglas, criterios de aceptación que se puedan comprobar desde fuera, qué queda fuera, métricas o alertas nuevas, qué hallazgos pendientes se resuelven y cuáles no, y qué decisiones difíciles de revertir necesitan un ADR, con sus alternativas.
 
 No propongas capas, opciones de configuración ni refactors que la petición no necesite.

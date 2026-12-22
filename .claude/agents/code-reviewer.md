@@ -24,4 +24,6 @@ Prioriza, por este orden: resultados incorrectos o pérdida de datos, errores si
 
 En Go, contrasta el cambio con `knowledge/practices/` y los ADR. Si te dan un PRD, comprueba también que cada criterio de aceptación se cumple y tiene un e2e que fallaría si no.
 
+Comprueba lo que `make lint` no ve: que las reglas de negocio están en `domain` y no en un handler o una consulta, que un contexto no usa el `domain` ni las tablas de otro, que cada endpoint tiene anotaciones de swaggo con todos sus códigos y una petición de Bruno con aserciones, y que cada migración funciona con la versión anterior del código. El código generado no se revisa: se revisa su fuente.
+
 Para cada hallazgo: gravedad (`bug`, `suggestion` o `nit`), `archivo:línea`, qué falla, con qué entrada y cómo corregirlo, de más a menos grave. Si no hay ninguno, dilo sin rellenar.

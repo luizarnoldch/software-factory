@@ -133,8 +133,11 @@ edit_guard() { # deny|pass ruta
   if [ "$1" = pass ]; then expect "permite editar $2" 0 -
   else expect "impide editar $2" 0 '.hookSpecificOutput.permissionDecision == "deny"'; fi
 }
-for f in "$P/.env" "$P/app/.env.local" "$P/server.key" "$P/bun.lock" "$P/.git/config" "$HOME/.ssh/id_rsa"; do edit_guard deny "$f"; done
-for f in "$P/.env.example" "$P/src/env.ts" "$P/.gitignore" "$P/keyboard.ts"; do edit_guard pass "$f"; done
+for f in "$P/.env" "$P/app/.env.local" "$P/server.key" "$P/bun.lock" "$P/.git/config" "$HOME/.ssh/id_rsa" \
+  "$P/internal/order/infrastructure/postgres/db/orders.sql.go" "$P/docs/docs.go" "$P/docs/swagger.json"; do edit_guard deny "$f"; done
+for f in "$P/.env.example" "$P/src/env.ts" "$P/.gitignore" "$P/keyboard.ts" \
+  "$P/internal/order/infrastructure/postgres/repository.go" "$P/internal/order/infrastructure/postgres/queries/orders.sql" \
+  "$P/migrations/00001_create_orders.sql" "$P/docs/guide.md"; do edit_guard pass "$f"; done
 
 run pre-skill-shell-command '{"hook_event_name":"PreSkillShellCommand","command_name":"x","tool_input":{"command":"git reset --hard"}}'
 expect "PreSkillShellCommand convierte ask en deny" 0 '.hookSpecificOutput.permissionDecision == "deny"'
