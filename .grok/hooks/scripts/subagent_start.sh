@@ -7,10 +7,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 CONTEXT='Factory conventions for this child:
-- Stay in your role. Explorer/planner/security: do not edit source. Reviewer/security: do not patch.
+- knowledge/README.md is the contract: phases, PRD states, findings format, commands. Go rules are in knowledge/practices/.
+- Stay in your role. Explorer/planner/security: write no files. Reviewer: write only in knowledge/. Deployer: write only in knowledge/monitoring/.
+- Never change the Estado line of a PRD or ADR. The main agent does it; only a person approves a PRD.
 - Cite file paths. Smallest change that works. No unrequested docs or features.
-- If given summary_file or review_file paths, read/write those exact paths.
-- Review issues use severity bug|suggestion|nit and Status: open|fixed|wontfix.
+- Report what you ran and its real result. What you could not run did not pass.
 - Do not git push --force without --force-with-lease. Do not commit secrets.'
 
 main() {

@@ -1,9 +1,11 @@
 # Factory orchestration
 
-The main agent orchestrates. Spawn project agent types (`explorer`, `planner`, `implementer`, `reviewer`, `tester`, `security`) instead of doing their jobs inline when the work is parallelizable or context-heavy.
+`knowledge/README.md` is the contract of the factory: phases, PRD states, gates, findings format, commands. If it disagrees with a skill, an agent, or this file, the contract wins: say so.
 
-Prefix every `spawn_subagent` description with a bracketed tag: `[explorer]`, `[planner]`, `[implementer]`, `[reviewer]`, `[tester]`, `[security]`. Do not pass a `persona` argument; Grok ignores it. Put role instructions in the child prompt.
+The main agent orchestrates. Spawn project agent types (`explorer`, `planner`, `implementer`, `tester`, `security`, `reviewer`, `deployer`) instead of doing their jobs inline when the work is parallelizable or context-heavy.
 
-For a long implement → review → fix loop, invoke the bundled `/implement` skill rather than reinventing it. For a DAG of PRs from a design doc, invoke `/execute-plan`.
+Prefix every `spawn_subagent` description with a bracketed tag: `[explorer]`, `[planner]`, `[implementer]`, `[tester]`, `[security]`, `[reviewer]`, `[deployer]`. Do not pass a `persona` argument; Grok ignores it. Put role instructions in the child prompt.
 
-Thread the same `summary_file` and `review_file` paths across rounds. Tell each child the exact path and what to write.
+Only the main agent changes the state of a PRD or an ADR. Only the user approves a PRD: write `aprobado` after an explicit answer from them in this conversation, never on your own judgment.
+
+Tell each child the exact path of the PRD and of any report it must read or write.

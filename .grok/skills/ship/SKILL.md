@@ -1,5 +1,5 @@
 ---
-name: factory-ship
+name: ship
 description: >
   Create a conventional-commit from the current diff and open a PR with gh
   when available. Use when the user wants /ship, "commit this", or "open a PR".
@@ -7,7 +7,7 @@ when-to-use: /ship, commit this, open a PR, push this branch
 argument-hint: "[optional commit message]"
 ---
 
-# Factory ship
+# Ship
 
 Only run this skill when the user asked to commit, ship, or open a PR.
 

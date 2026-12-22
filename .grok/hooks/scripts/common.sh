@@ -48,23 +48,51 @@ factory_tool_command() {
   '
 }
 
-# $1 = extra JSON object (default {})
+factory_workspace_root() {
+  local root
+  root="$(printf '%s' "$EVENT_JSON" | jq -r '.workspaceRoot // .cwd // empty')"
+  printf '%s' "${root:-${GROK_WORKSPACE_ROOT:-$PWD}}"
+}
+
+# Absolute path of the file an edit tool targets. Empty for any other tool.
+factory_tool_path() {
+  local path
+  path="$(printf '%s' "$EVENT_JSON" | jq -r '
+    def as_obj:
+      if type == "string" then (fromjson? // {}) else . end;
+    ((.tool_input // .toolInput // {}) | as_obj) as $inp
+    | if ($inp | type) == "object"
+      then .resolvedPath // $inp.file_path // $inp.path // $inp.target_notebook // ""
+      else ""
+      end
+  ')"
+  path="${path#file://}"
+  if [[ -n "$path" && "$path" != /* ]]; then
+    path="$(printf '%s' "$EVENT_JSON" | jq -r '.cwd // empty')/$path"
+  fi
+  printf '%s' "$path"
+}
+
+# $1 = extra JSON object (default {}). Never fails: under `set -e` a log that cannot be
+# written would end the hook before it answers, and Grok reads that as an allow.
 factory_log_event() {
   local extra="${1:-{\}}"
-  mkdir -p "$LOG_DIR"
+  mkdir -p "$LOG_DIR" 2>/dev/null || return 0
   local ts
   ts="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-  jq -nc \
-    --arg ts "$ts" \
-    --argjson event "$EVENT_JSON" \
-    --argjson extra "$extra" \
-    '{
-      ts: $ts,
-      event: ($event.hook_event_name // $event.hookEventName // $event.event // "unknown"),
-      session: ($event.session_id // $event.sessionId),
-      cwd: $event.cwd,
-      tool: ($event.tool_name // $event.toolName)
-    } + $extra' >> "$LOG_FILE"
+  {
+    jq -nc \
+      --arg ts "$ts" \
+      --argjson event "$EVENT_JSON" \
+      --argjson extra "$extra" \
+      '{
+        ts: $ts,
+        event: ($event.hook_event_name // $event.hookEventName // $event.event // "unknown"),
+        session: ($event.session_id // $event.sessionId),
+        cwd: $event.cwd,
+        tool: ($event.tool_name // $event.toolName)
+      } + $extra' >> "$LOG_FILE"
+  } 2>/dev/null || true
 }
 
 factory_reply() {
