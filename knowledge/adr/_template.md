@@ -1,6 +1,6 @@
 # ADR NNNN: <decisión>
 
-- **Estado:** propuesto | aceptado | sustituido por ADR NNNN
+- **Estado:** propuesto | aceptado | sustituido (o sustituido en parte) por ADR NNNN
 - **Fecha:** AAAA-MM-DD
 - **PRD:** el que la originó
 

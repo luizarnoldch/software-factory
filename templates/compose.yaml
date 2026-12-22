@@ -1,5 +1,6 @@
 # Aplicación y base de datos:  docker compose up -d --build --wait
 # Con Prometheus y Grafana:    docker compose --profile monitoring up -d --build --wait
+# Peticiones de Bruno:         docker compose run --rm --no-deps bruno
 # Los puertos solo se abren en esta máquina.
 
 services:
@@ -12,8 +13,8 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/readyz"]
       interval: 10s
@@ -22,6 +23,17 @@ services:
       start_period: 30s
       start_interval: 1s
     restart: unless-stopped
+
+  # Aplica las migraciones y termina. Si falla, `app` no arranca.
+  migrate:
+    build: .
+    entrypoint: ["/usr/local/bin/migrate"]
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}@db:5432/app?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
 
   db:
     image: postgres:18-alpine
@@ -81,6 +93,13 @@ services:
       start_period: 60s
       start_interval: 1s
     restart: unless-stopped
+
+  bruno:
+    image: usebruno/cli:4.4.0
+    profiles: [bruno]
+    command: ["run", "--env", "compose"]
+    volumes:
+      - ./bruno:/bruno:ro
 
 volumes:
   db-data:

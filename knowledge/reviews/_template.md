@@ -11,11 +11,13 @@ Resultado real de cada comando, o por qué no se ejecutó.
 
 | Comprobación | Resultado |
 | :- | :- |
-| Formato, vet y build | |
-| Pruebas unitarias y de integración | |
-| Linter | |
-| Vulnerabilidades | |
-| E2E | |
+| Formato, vet y build (`make check`) | |
+| Pruebas unitarias y de integración (`make test-integration`) | |
+| Código generado al día (`make generate-check`) | |
+| Linter y capas (`make lint`) | |
+| Vulnerabilidades (`make vuln`) | |
+| E2E (`make review-env`) | |
+| Bruno (`make review-env`) | |
 
 ## Criterios de aceptación
 

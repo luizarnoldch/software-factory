@@ -22,7 +22,7 @@ Cada uno se convierte en una prueba e2e.
 
 ## Diseño
 
-API (rutas, entradas, respuestas y errores), datos y migraciones. El porqué va en los ADR.
+Contexto delimitado al que pertenece, y sus entidades y reglas. API (rutas, entradas, respuestas y errores), datos y migraciones. El porqué va en los ADR.
 
 ## Pasos
 

@@ -54,3 +54,10 @@ func TestServiceIsHealthy(t *testing.T) {
 		})
 	}
 }
+
+func TestAPIDocsAreServed(t *testing.T) {
+	url := envURL(t, "E2E_BASE_URL") + "/swagger/doc.json"
+	if status, _ := get(t, url); status != http.StatusOK {
+		t.Errorf("GET %s = %d, want 200", url, status)
+	}
+}

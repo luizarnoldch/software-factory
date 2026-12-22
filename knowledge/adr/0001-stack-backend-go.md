@@ -1,6 +1,6 @@
 # ADR 0001: stack del backend en Go
 
-- **Estado:** aceptado
+- **Estado:** aceptado; sustituido en parte por los ADR [0002](0002-datos-sqlc-goose.md) (acceso a datos y migraciones) y [0003](0003-estructura-ddd.md) (estructura), y ampliado por el [0004](0004-api-swaggo-bruno.md) (documentación de la API)
 - **Fecha:** 2026-12-22
 - **PRD:** ninguno; es la base del proyecto
 

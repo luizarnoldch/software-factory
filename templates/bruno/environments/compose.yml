@@ -1,0 +1,4 @@
+name: compose
+variables:
+  - name: baseUrl
+    value: http://app:8080

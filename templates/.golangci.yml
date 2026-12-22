@@ -11,12 +11,43 @@ linters:
   enable:
     - bodyclose
     - contextcheck
+    - depguard
     - errorlint
     - gosec
     - noctx
     - rowserrcheck
     - sloglint
     - sqlclosecheck
+  settings:
+    depguard:
+      rules:
+        # Que `application` no importe `infrastructure` lo comprueba `make lint`: depguard no
+        # admite comodines en los paquetes y habría que añadir aquí cada contexto.
+        domain:
+          list-mode: original
+          files: ["**/internal/*/domain/**"]
+          allow: [$gostd]
+          deny:
+            - pkg: net/http
+              desc: el dominio no conoce HTTP
+            - pkg: database/sql
+              desc: el dominio no conoce la base de datos
+        application:
+          list-mode: lax
+          files: ["**/internal/*/application/**"]
+          deny:
+            - pkg: net/http
+              desc: HTTP va en infrastructure/http
+            - pkg: database/sql
+              desc: la base de datos va en infrastructure/postgres
+            - pkg: github.com/jackc/pgx
+              desc: la base de datos va en infrastructure/postgres
+        http:
+          list-mode: lax
+          files: ["**/internal/*/infrastructure/http/**"]
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: el handler usa la capa application, no la base de datos
   exclusions:
     presets:
       - std-error-handling
