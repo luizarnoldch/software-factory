@@ -17,6 +17,7 @@ Obligatorios: `name` (igual que el archivo) y `description`. Los que más se usa
 - La `description` decide cuándo se delega: di qué hace, cuándo usarlo y cuándo no.
 - El agente no ve la conversación. Su cuerpo tiene que bastarse solo y decir qué devolver.
 - Para uno de solo lectura con Bash, copia el bloque `hooks` de `code-reviewer`.
+- Ningún agente escribe en `knowledge/` ni cambia el estado de un PRD: devuelve su informe y la skill de la fase lo guarda desde la sesión principal.
 
 ## Skills: `.claude/skills/<nombre>/SKILL.md`
 

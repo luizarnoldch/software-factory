@@ -1,6 +1,6 @@
 # Hooks
 
-Cada evento tiene su script, `.claude/hooks/<evento-en-kebab-case>.sh`, registrado en `.claude/settings.json`. Los comandos y umbrales del proyecto están en `config.sh`; el resto rara vez hay que tocarlo.
+Cada evento tiene su script, `.claude/hooks/<evento-en-kebab-case>.sh`, registrado en `.claude/settings.json`. Los comandos y umbrales del proyecto están en `config.sh`; el resto rara vez hay que tocarlo. Los comandos de Go equivalen a los de `knowledge/README.md` y no hacen nada mientras no exista `go.mod`: si cambias unos, cambia los otros.
 
 ## Esqueleto
 

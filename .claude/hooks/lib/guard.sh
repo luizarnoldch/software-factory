@@ -22,12 +22,21 @@ _normalize() {
 
 _has() { [[ "$TEXT" =~ $1 ]]; }
 
+# `docker compose down` con -v o --volumes. Se libra el proyecto desechable de la fase Review
+# (knowledge/README.md), pero solo si es el que manda: el último -p antes de `down`.
+_compose_drops_volumes() {
+  local TEXT
+  TEXT="$(printf '%s' "$1" | sed -E "s/\\\\;/ /g
+    s/compose[[:space:]]+${_ARGS}(-p|--project-name)([[:space:]]+|=)factory-review[[:space:]]+down/Q/g")"
+  _has "${_B}docker(-|[[:space:]]+${_ARGS})compose[[:space:]]+${_ARGS}down[[:space:]]+${_ARGS}(--volumes(=[^[:space:]]*)?|-[[:alnum:]]*v[[:alnum:]]*)${_E}"
+}
+
 guard_command() {
   local raw="$1" TEXT branch protected
   GUARD="" GUARD_REASON=""
   TEXT="$(_normalize "$raw")"
-  # Con un intérprete anidado, lo que va entre comillas también se ejecuta.
-  if _has "${_B}(bash|sh|zsh|dash|eval|xargs|ssh)[[:space:]]"; then
+  # Con un intérprete anidado o un trap, lo que va entre comillas también se ejecuta.
+  if _has "${_B}(bash|sh|zsh|dash|eval|trap|xargs|ssh)[[:space:]]"; then
     TEXT="$TEXT;$(printf '%s' "$raw" | tr '\n"'"'" ';  ')"
   fi
 
@@ -97,6 +106,10 @@ guard_command() {
     _has "${_B}kubectl[[:space:]]+${_ARGS}delete${_E}" ||
     _has "${_B}docker[[:space:]]+(system|volume)[[:space:]]+(prune|rm)${_E}"; then
     _verdict ask "Modifica o destruye infraestructura."
+    return
+  fi
+  if _compose_drops_volumes "$TEXT"; then
+    _verdict ask "Borra los volúmenes de Docker Compose, y con ellos la base de datos desplegada."
     return
   fi
   if _has "${_B}(psql|mysql|mariadb|sqlite3|mongosh|sqlcmd|bq)[[:space:]]"; then

@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
 # Configuración de los hooks. Es el único archivo que hay que adaptar por proyecto.
 # Los ajustes personales van en config.local.sh (mismo formato, ignorado por git).
-# shellcheck disable=SC2034  # las variables se usan desde los hooks
+# shellcheck disable=SC2034,SC2016  # las variables se usan desde los hooks; los comandos, con bash -c
 
 # --- Comandos del proyecto -------------------------------------------------
 # Vacío = la puerta correspondiente no hace nada.
-HARNESS_SETUP_CMD=""   # Setup (init):   p. ej. "bun install --frozen-lockfile"
-HARNESS_CHECK_CMD=""   # Stop:           rápido; p. ej. "bun run lint && bun run typecheck"
-HARNESS_TEST_CMD=""    # TaskCompleted:  p. ej. "bun test"
+# Son los de knowledge/README.md, y sin go.mod no hacen nada. `go list` está porque `go vet` y
+# `go test` fallan si no encuentran ningún paquete, como en un módulo recién creado.
+HARNESS_SETUP_CMD='[ ! -f go.mod ] || go mod download' # Setup (init)
+# Stop: formato y comprobaciones rápidas, con y sin las etiquetas de integración y e2e.
+# gofmt entra en carpetas ocultas; los worktrees son trabajo a medias de otra sesión.
+HARNESS_CHECK_CMD='[ -f go.mod ] || exit 0; f="$(gofmt -l . 2>/dev/null | grep -v "^\.claude/worktrees/")"; [ -z "$f" ] || { echo "gofmt -l: $f"; exit 1; }; '
+HARNESS_CHECK_CMD+='for t in "" integration,e2e,deploy; do p="$(go list -e -tags=$t ./...)" || exit 1; [ -z "$p" ] || go vet -tags=$t ./... || exit 1; done; go build -o /dev/null ./...'
+# TaskCompleted: solo las unitarias. Las de integración necesitan una base de datos.
+HARNESS_TEST_CMD='[ -f go.mod ] || exit 0; p="$(go list -e ./...)" || exit 1; [ -z "$p" ] || go test -race ./...'
 
-# Se llama con la ruta absoluta de cada archivo que Claude edita (PostToolUse).
+# Se llama con la ruta absoluta de cada archivo que Claude edita (PostToolUse), desde la raíz.
 harness_format_file() {
   case "$1" in
-    # *.ts|*.tsx|*.js|*.json) bunx biome check --write "$1" ;;
-    # *.py)                   uv run ruff format "$1" ;;
-    # *.go)                   gofmt -w "$1" ;;
+    *.go) [ ! -f go.mod ] || gofmt -w "$1" ;;
     *) return 0 ;;
   esac
 }

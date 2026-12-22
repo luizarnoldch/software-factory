@@ -18,6 +18,8 @@ Elige el mecanismo por lo que necesitas garantizar:
 | Muchos agentes con un flujo fijo | Workflow en `.claude/workflows/` |
 | Acceso a un sistema externo | Servidor MCP |
 
+Las skills `factory*` solo dicen quién hace qué en este harness. El proceso, los estados y los comandos están en `knowledge/README.md`, que comparten los dos harness: cámbialos allí, no los copies en una skill.
+
 Antes de escribir, lee la referencia que corresponda:
 
 - [Hooks](references/hooks.md): añadir o cambiar el comportamiento de un evento.
