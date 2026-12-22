@@ -1,7 +1,7 @@
 ---
 name: factory-review
 description: >
-  Review phase of the factory: run the e2e tests in a throwaway environment,
+  Review phase of the factory: run the e2e tests and Bruno in a throwaway environment,
   review the change against its PRD, ADRs and Go practices, and write the
   report in knowledge/reviews/. Use when the user wants /factory-review or to
   review a built PRD.
@@ -21,4 +21,4 @@ Check the entry first: the PRD is `construido`. Otherwise stop and say what is m
 2. `[reviewer]` gets both answers, reviews the change, and is the only one who writes: the report, the findings it closes, and what goes to `knowledge/practices/`. Give it the exact report path.
 3. Check that the report says what the tester's output says, and that the review environment is down: `docker compose -p factory-review ps` lists nothing.
 
-Gate: e2e passing and no pending `bug` for this PRD. Then set it to `revisado`. If a check could not run, or there are bugs, leave the state as it is and stop: show the bugs, and say that the next `/factory-build` or `/factory` with this PRD fixes them.
+Gate: e2e and Bruno passing, and no pending `bug` for this PRD. Then set it to `revisado`. If a check could not run, or there are bugs, leave the state as it is and stop: show the bugs, and say that the next `/factory-build` or `/factory` with this PRD fixes them.

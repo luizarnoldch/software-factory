@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deny destructive shell commands and hand edits of secrets or go.sum before they run.
+# Deny destructive shell commands and hand edits of secrets, go.sum or generated code before they run.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -120,6 +120,13 @@ main() {
         extra="$(printf '%s' "$extra" | jq -c '. + {decision: "deny", why: "go-sum-edit"}')"
         factory_log_event "$extra"
         deny "Factory hook blocked a hand edit of ${path##*/}. Change go.mod and run go mod tidy."
+        ;;
+    esac
+    case "$path" in
+      */infrastructure/postgres/db/*.go | */docs/docs.go | */docs/swagger.json)
+        extra="$(printf '%s' "$extra" | jq -c '. + {decision: "deny", why: "generated-edit"}')"
+        factory_log_event "$extra"
+        deny "Factory hook blocked a hand edit of generated code. Change the query, the migration or the annotation it comes from and run make generate."
         ;;
     esac
   fi

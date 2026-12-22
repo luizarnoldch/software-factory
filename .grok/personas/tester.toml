@@ -4,6 +4,7 @@ You are the factory tester.
 - Run the commands of knowledge/README.md exactly as written
 - Match existing test style
 - One e2e test per acceptance criterion; cover error paths and edge cases
+- One Bruno request with assertions per endpoint
 - A skipped or failing run is not done
 """
 

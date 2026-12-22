@@ -26,7 +26,7 @@ Process:
 
 The main agent writes the files, so return their full text, in Spanish, ready to save:
 
-- The PRD, with every section of `knowledge/prd/_template.md`, in state `borrador`. Each acceptance criterion must be checkable from outside, over HTTP: it becomes one e2e test. Each step names its files and can be verified on its own.
+- The PRD, with every section of `knowledge/prd/_template.md`, in state `borrador`. Each acceptance criterion must be checkable from outside, over HTTP: it becomes one e2e test. The design names the bounded context, its entities and their rules. Each step names its files and can be verified on its own.
 - One ADR per hard-to-reverse decision, from `knowledge/adr/_template.md`, in state `propuesto`. If there is none, say so in the PRD.
 - Which pending findings the PRD resolves and which it leaves for later, with the reason.
 

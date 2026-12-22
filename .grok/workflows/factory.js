@@ -173,7 +173,7 @@ async function build({ path, bugs }) {
     check = await agent(
       `Build/tester-${round}`,
       "tester",
-      `Phase: Build. PRD: ${path}\n\nWrite the missing e2e tests and run the format, check, unit and integration test commands. "passed" is true only if all of them pass and every acceptance criterion has its e2e test. "report" holds each command and its real output. ${REPLAN}\n\n## Implementer summary\n${done.structured.report}`,
+      `Phase: Build. PRD: ${path}\n\nWrite the missing e2e tests and Bruno requests, and run make check, make generate-check and make test-integration. "passed" is true only if all of them pass, every acceptance criterion has its e2e test and every endpoint has its Bruno request. "report" holds each command and its real output. ${REPLAN}\n\n## Implementer summary\n${done.structured.report}`,
       { schema: BUILD_VERDICT },
     );
     if (check.structured.passed || check.structured.replan) {
@@ -189,7 +189,7 @@ async function review({ path, number }) {
     agent(
       "Review/tester",
       "tester",
-      `Phase: Review. PRD: ${path}\n\nRun every check of the verification table in knowledge/reviews/_template.md. "passed" is true only if all of them ran and the e2e tests pass. "report" holds each command and its real output.`,
+      `Phase: Review. PRD: ${path}\n\nRun every check of the verification table in knowledge/reviews/_template.md. "passed" is true only if all of them ran, and the e2e tests and Bruno pass. "report" holds each command and its real output.`,
       { schema: VERDICT },
     ),
     agent("Review/security", "security", `Audit the change that implements ${path}.`),
@@ -207,7 +207,7 @@ async function deploy({ path, number }) {
   const verdict = await agent(
     "Deploy/deployer",
     "deployer",
-    `Deploy ${path} and write its report, with the Prometheus signals read six minutes after the deployment. "passed" is true only if every check of the phase ran and passed.`,
+    `Deploy ${path} and write its report, with the Prometheus signals read six minutes after the deployment, and what goes to knowledge/practices/. "passed" is true only if every check of the phase ran and passed.`,
     { schema: VERDICT },
   );
   return gate(number, verdict.structured, true);

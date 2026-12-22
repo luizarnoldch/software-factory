@@ -15,7 +15,7 @@ Phase 4 of `knowledge/README.md`. Read it and follow its steps; this file only s
 
 Check the entry first: the PRD is `revisado` and has no pending `bug` of its own. Otherwise stop and say what is missing.
 
-1. `[deployer]` deploys, runs the e2e and deployment tests, queries Prometheus six minutes after the deployment, and writes the report. Give it the exact report path.
+1. `[deployer]` runs `make deploy` and `make bruno`, queries Prometheus six minutes after the deployment, and writes the report and what goes to `knowledge/practices/`. Give it the exact report path.
 2. If it returns a missing variable, ask the user to set it in `.env`. Do not read or write that file.
 3. Check that the report has a real result in every row.
 

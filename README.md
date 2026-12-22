@@ -4,6 +4,8 @@ Harness de proyecto para Grok Build que construye backends en Go en cuatro fases
 
 El proceso, los estados del PRD, las puertas y los comandos están en [`knowledge/README.md`](knowledge/README.md). Esa carpeta es la memoria del proyecto y se comparte con el harness de Claude Code: puedes planificar con uno y construir con el otro. [`templates/`](templates/README.md) es la base que Build copia a un proyecto nuevo.
 
+El stack: Go con `net/http`, PostgreSQL 18, sqlc, goose, swaggo, Bruno, Docker Compose, Prometheus y Grafana, con estructura DDD. El porqué está en [`knowledge/adr/`](knowledge/adr/) y los comandos son objetivos de `make`. Hacen falta Go, `make` y Docker; sqlc, el linter y Bruno se ejecutan en contenedores.
+
 El modelo lee `AGENTS.md`, rules, agents y skills **en inglés**. Los documentos de `knowledge/` se escriben en español. Este README es para ti.
 
 ## Arranque
@@ -26,10 +28,10 @@ El modelo lee `AGENTS.md`, rules, agents y skills **en inglés**. Los documentos
 |---------|----------|
 | `/factory <tarea o PRD>` | Encadena las fases. Con un PRD, continúa desde su estado |
 | `/factory-plan <petición>` | Escribe el PRD y sus ADR, y te pide la aprobación |
-| `/factory-build <PRD>` | Implementa un PRD aprobado, con pruebas, o corrige los bugs que dejaron Review o Deploy |
-| `/factory-review <PRD>` | Pasa los e2e en un entorno desechable, revisa y escribe el informe |
+| `/factory-build <PRD>` | Implementa un PRD aprobado, con pruebas y peticiones de Bruno, o corrige los bugs que dejaron Review o Deploy |
+| `/factory-review <PRD>` | Pasa los e2e y Bruno en un entorno desechable, revisa y escribe el informe |
 | `/factory-deploy <PRD>` | Despliega con Docker Compose, verifica, consulta Prometheus a los 6 minutos y escribe el informe |
-| `/verify` | Formato, vet, build, pruebas unitarias y de integración, y linter, fuera de una fase |
+| `/verify` | Formato, vet, build, código generado, pruebas unitarias y de integración, y linter, fuera de una fase |
 | `/ship` | Commit convencional y PR con `gh` (si existe) |
 | `/workflow factory <tarea o PRD>` | El mismo ciclo en segundo plano |
 
@@ -60,9 +62,9 @@ Las reglas `deny` y los hooks siguen activos: `docker compose … down -v` todav
 | Fase | Agentes | Quién escribe en `knowledge/` |
 |------|---------|-------------------------------|
 | Plan | `explorer` localiza el código, `planner` redacta | El agente principal guarda el PRD y los ADR |
-| Build | `implementer` escribe el código y sus pruebas, `tester` los e2e | Nadie |
+| Build | `implementer` escribe el código y sus pruebas, `tester` los e2e y las peticiones de Bruno | Nadie |
 | Review | `tester` ejecuta, `security` audita, `reviewer` revisa | `reviewer`: informe y `practices/` |
-| Deploy | `deployer` despliega, prueba y observa | `deployer`: informe |
+| Deploy | `deployer` despliega, prueba y observa | `deployer`: informe y `practices/` |
 
 El estado del PRD solo lo cambia el agente principal, después de comprobar la puerta.
 
@@ -117,7 +119,7 @@ Sirve para Plan. Las otras fases necesitan salir de él: en Linux el perfil ocul
 
 | Evento | Qué hace |
 |--------|----------|
-| `PreToolUse` | Deniega `rm -rf /`, `git push --force` (sin lease), `curl \| sh`, escrituras a secretos y editar a mano `.env`, claves o `go.sum` |
+| `PreToolUse` | Deniega `rm -rf /`, `git push --force` (sin lease), `curl \| sh`, escrituras a secretos y editar a mano `.env`, claves, `go.sum` o el código que generan sqlc y swaggo |
 | `PreToolUse` | Pide confirmación para `docker compose … down -v`, que borra la base de datos. El proyecto desechable `factory-review` no la necesita |
 | `PostToolUse` | Pasa `gofmt -w` al archivo Go recién editado |
 | `Stop` | Si hay cambios en Go, no deja terminar el turno hasta que pasen formato, vet y build |
@@ -134,4 +136,4 @@ Handlers `http` y `prompt` no están activos: HTTP necesita un endpoint de confi
 
 ## Permisos
 
-Deny de `rm -rf`, force-push y lectura de `.env` / `*.pem`. Allow estrecho para `git status/diff/log`, `gh`, las comprobaciones de Go y `docker compose ps/logs`. Levantar o retirar contenedores pide permiso.
+Deny de `rm -rf`, force-push y lectura de `.env` / `*.pem`. Allow estrecho para `git status/diff/log`, `gh`, los objetivos de `make` que comprueban o generan código y `docker compose ps/logs`. Los que levantan servicios (`test-integration`, `review-env`, `deploy`, `bruno`) piden permiso.

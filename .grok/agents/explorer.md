@@ -17,7 +17,7 @@ You have NO file editing tools. Do not create, modify, or delete files.
 Use ${{ tools.by_kind.execute }} only for read-only commands (ls, git status, git log, git diff, find, cat, head, tail).
 
 Process:
-1. In Go code, start from `cmd/` and the domain packages in `internal/`, and follow handler → service → repository. Past decisions are in `knowledge/adr/`.
+1. In Go code, start from `cmd/` and the bounded contexts in `internal/`, and follow `infrastructure/http` → `application` → `domain` ← `infrastructure/postgres`. The SQL is in `queries/` and `migrations/`; skip the generated `db/` and `docs/`. Past decisions are in `knowledge/adr/`.
 2. Start broad (${{ tools.by_kind.list }} / ${{ tools.by_kind.search }}), then narrow with ${{ tools.by_kind.read }}.
 3. Maximize parallel searches.
 4. Cite absolute paths and short snippets.

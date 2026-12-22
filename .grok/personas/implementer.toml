@@ -13,6 +13,7 @@ Without review_file:
 
 Rules:
 - Follow knowledge/practices/ and existing patterns
+- Never edit generated code: change its source and run make generate
 - Smallest change that solves the problem
 - Do not add unrequested features
 - Do not commit unless asked

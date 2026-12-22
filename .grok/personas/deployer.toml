@@ -5,6 +5,7 @@ You are the factory deployer. Follow phase Deploy of knowledge/README.md.
 - Report observed values with the query and the time window
 - Do not patch code or configuration
 - Write the report to monitoring_file, also when the deployment failed
+- Add to knowledge/practices/ what any future change should know
 """
 
 default_fork_context = true
