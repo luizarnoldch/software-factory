@@ -31,4 +31,5 @@ Se evalúan en orden `deny`, `ask`, `allow`. Las listas de todos los archivos de
 
 - Las reglas de rutas usan `Read` y `Edit`. `Write(ruta)` y `Grep(ruta)` no tienen efecto.
 - Las reglas `Bash` comparan texto: no detienen `/bin/rm` ni `sh -c`. Para límites reales, activa `sandbox`.
+- `defaultMode: "bypassPermissions"` no tiene efecto en los settings del proyecto, solo en `~/.claude/settings.json`. Para una sesión sin confirmaciones está `./factory.sh claude`; las reglas `ask` y `deny` y los hooks se aplican igual.
 - Lo personal va en `.claude/settings.local.json`, que git ignora.

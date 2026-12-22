@@ -27,6 +27,23 @@ El proceso, los estados del PRD y los comandos están en [`knowledge/README.md`]
 
 `/factory` las encadena según el estado del PRD. Para en la aprobación, que es de una persona, y cuando una fase no cumple su salida; `/factory NNNN` continúa. `/factory` y `/factory-deploy` solo los lanza una persona.
 
+## Sin interrupciones (always-approve)
+
+```bash
+./factory.sh claude
+```
+
+Abre Claude Code en modo `bypassPermissions`: edita, ejecuta comandos y usa los servidores MCP sin preguntar, también en los subagentes. Admite los argumentos de `claude`, como `--continue`. Es un lanzador porque Claude Code ignora ese modo en `.claude/settings.json`.
+
+Para que sea el modo por defecto en todos tus proyectos, pon `"permissions": { "defaultMode": "bypassPermissions" }` en `~/.claude/settings.json`. Entonces basta con `claude`.
+
+Aun así, se para en:
+
+- Lo que no se puede deshacer: las confirmaciones de `PreToolUse` (`down -v`, `reset --hard`, push a `main`, publicar paquetes…) y las de `permissions.ask` (fusionar un PR, crear una release, borrar el repositorio).
+- La aprobación del PRD, que es una decisión y no un permiso.
+
+Las reglas `deny` siguen bloqueando. Con este modo nadie revisa cada comando y los hooks no son una frontera de seguridad: con código o datos en los que no confíes, úsalo en un contenedor.
+
 ## Qué hay
 
 | Ruta | Contenido |

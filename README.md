@@ -43,6 +43,18 @@ Si Build necesita una decisión que ningún ADR cubre, o cambiar el PRD, este vu
 
 El workflow no puede preguntarte nada a mitad. Con una tarea solo hace Plan y deja el PRD en `borrador`; cuando lo apruebes en la conversación, vuelve a lanzarlo con su número.
 
+## Sin interrupciones (always-approve)
+
+```bash
+./factory.sh grok
+```
+
+Abre Grok con `--always-approve`: edita y ejecuta sin preguntar, también en los subagentes. Admite los argumentos de `grok`, como `-p`. En una sesión ya abierta, `/always-approve` lo activa y lo desactiva. `./factory.sh claude` hace lo mismo con Claude Code.
+
+Es un lanzador porque Grok no acepta ese modo desde el `.grok/config.toml` del proyecto. Para tenerlo en todos tus proyectos, pon `permission_mode = "always-approve"` bajo `[ui]` en `~/.grok/config.toml`. Entonces basta con `grok`.
+
+Las reglas `deny` y los hooks siguen activos: `docker compose … down -v` todavía pide confirmación, y el PRD lo sigues aprobando tú. Con código o datos en los que no confíes, úsalo en un contenedor.
+
 ## Quién hace qué
 
 | Fase | Agentes | Quién escribe en `knowledge/` |
