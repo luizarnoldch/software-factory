@@ -1,0 +1,23 @@
+# Un bloque por contexto con base de datos. Todos leen el mismo esquema: las migraciones.
+# Después de cambiar una consulta o una migración: make generate
+version: "2"
+
+overrides:
+  go:
+    overrides:
+      # Sin esto, sqlc usa pgtype.UUID y pgtype.Timestamptz también en columnas NOT NULL.
+      - db_type: uuid
+        go_type: string
+      - db_type: timestamptz
+        go_type: time.Time
+
+sql:
+  - engine: postgresql
+    schema: migrations
+    queries: internal/order/infrastructure/postgres/queries
+    gen:
+      go:
+        package: db
+        out: internal/order/infrastructure/postgres/db
+        sql_package: pgx/v5
+        omit_unused_structs: true

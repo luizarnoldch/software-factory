@@ -22,12 +22,21 @@ _normalize() {
 
 _has() { [[ "$TEXT" =~ $1 ]]; }
 
+# `docker compose down` con -v o --volumes. Se libra el proyecto desechable de la fase Review
+# (knowledge/README.md), pero solo si es el que manda: el último -p antes de `down`.
+_compose_drops_volumes() {
+  local TEXT
+  TEXT="$(printf '%s' "$1" | sed -E "s/\\\\;/ /g
+    s/compose[[:space:]]+${_ARGS}(-p|--project-name)([[:space:]]+|=)factory-review[[:space:]]+down/Q/g")"
+  _has "${_B}docker(-|[[:space:]]+${_ARGS})compose[[:space:]]+${_ARGS}down[[:space:]]+${_ARGS}(--volumes(=[^[:space:]]*)?|-[[:alnum:]]*v[[:alnum:]]*)${_E}"
+}
+
 guard_command() {
   local raw="$1" TEXT branch protected
   GUARD="" GUARD_REASON=""
   TEXT="$(_normalize "$raw")"
-  # Con un intérprete anidado, lo que va entre comillas también se ejecuta.
-  if _has "${_B}(bash|sh|zsh|dash|eval|xargs|ssh)[[:space:]]"; then
+  # Con un intérprete anidado o un trap, lo que va entre comillas también se ejecuta.
+  if _has "${_B}(bash|sh|zsh|dash|eval|trap|xargs|ssh)[[:space:]]"; then
     TEXT="$TEXT;$(printf '%s' "$raw" | tr '\n"'"'" ';  ')"
   fi
 
@@ -99,6 +108,10 @@ guard_command() {
     _verdict ask "Modifica o destruye infraestructura."
     return
   fi
+  if _compose_drops_volumes "$TEXT"; then
+    _verdict ask "Borra los volúmenes de Docker Compose, y con ellos la base de datos desplegada."
+    return
+  fi
   if _has "${_B}(psql|mysql|mariadb|sqlite3|mongosh|sqlcmd|bq)[[:space:]]"; then
     if printf '%s' "$raw" | grep -qiE 'drop[[:space:]]+(table|database|schema)|truncate[[:space:]]|delete[[:space:]]+from|dropDatabase'; then
       _verdict ask "Borra datos de una base de datos."
@@ -130,6 +143,8 @@ guard_path() {
   [ -n "$1" ] || return 0
   if _matches_any "$1" "$HARNESS_LOCKFILES"; then
     _verdict deny "'${1##*/}' lo genera el gestor de paquetes. Ejecuta su comando de instalación en vez de editarlo."
+  elif _matches_any "$1" "$HARNESS_GENERATED_FILES"; then
+    _verdict deny "'${1##*/}' es código generado. Cambia la consulta, la migración o la anotación de la que sale y ejecuta make generate."
   elif _matches_any "$1" "$HARNESS_PROTECTED_FILES" && ! _matches_any "$1" "$HARNESS_PROTECTED_EXCEPTIONS"; then
     _verdict deny "'${1##*/}' está protegido (HARNESS_PROTECTED_FILES en .claude/hooks/config.sh). Pide a la persona que lo edite."
   fi

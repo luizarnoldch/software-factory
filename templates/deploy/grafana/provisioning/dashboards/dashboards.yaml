@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: app
+    type: file
+    # Los cambios se hacen en el JSON, que está en git; no desde la interfaz.
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

@@ -25,7 +25,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|run_terminal_command",
+        "matcher": "Bash|run_terminal_command|Edit|Write|NotebookEdit|search_replace|hashline_edit|write",
         "hooks": [
           {
             "type": "command",
@@ -38,12 +38,17 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|search_replace",
+        "matcher": "Edit|Write|NotebookEdit|search_replace|hashline_edit|write",
         "hooks": [
           {
             "type": "command",
             "command": "scripts/audit.sh",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "scripts/gofmt.sh",
+            "timeout": 10
           }
         ]
       }
@@ -77,6 +82,11 @@
             "type": "command",
             "command": "scripts/audit.sh",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "scripts/stop_gate.sh",
+            "timeout": 300
           }
         ]
       }
